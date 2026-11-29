@@ -8,6 +8,8 @@ and the project version is the `version` field in `pyproject.toml`.
 
 ### Added
 
+- Trusted-publishing release workflow (`.github/workflows/release.yml`): builds, checks, and tests the wheel, dry-runs to TestPyPI on every trigger, and publishes to PyPI only on a `v*` tag push; no stored token required.
+- `RELEASING.md`: one-time PyPI/TestPyPI pending-publisher setup and step-by-step tag-push instructions.
 - Logo (`docs/assets/logo.png`, made with Grok Imagine; favicons resized from it) on the README and the Pages site.
 - `NOTICE` and a "Provenance and independence" section (README, Pages): built by AI agents from the papers, benchmarked against ecotraj run as a separate program, independent implementation.
 - Agent-oriented docs: `AGENTS.md`, `llms.txt`, `docs/api.md`, `CONTRIBUTING.md`, `CITATION.cff`.
