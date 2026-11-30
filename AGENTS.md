@@ -25,8 +25,9 @@ add a publish workflow unless the owner has provided a token and an explicit go.
 
 ```
 src/ecotrajpy/     Installable package (core, metrics, comparison, compositional,
-                   nulls, split, fast, ext2)
+                   nulls, split, judge, fast, ext2)
 tests/             Pytest suite, including R-oracle fixtures and known deviations
+examples/          Runnable agent quickstart; make_figures.py (needs matplotlib, not a dependency)
 docs/              GitHub Pages site (served from main, /docs) plus API and parity docs
 docs/assets/       Logo (logo.png, logo-192.png) and favicons
 oracle/            R scripts that generate black-box fixtures (do not open ecotraj sources)
@@ -38,7 +39,9 @@ research/          Frozen pre-registrations, simulation runners, and published r
   results/         Published CSVs, summaries, provenance
 ```
 
-Top-level docs worth reading first: `README.md`, `docs/api.md`, `docs/PARITY.md`,
+Top-level docs worth reading first: `README.md`, `docs/api.md`,
+`docs/HOW_TO_JUDGE.md` (reading verdicts from `diagnostics` / `null_test`),
+`SKILL.md` (short usage skill; not promoted into analysis-skills), `docs/PARITY.md`,
 `docs/API_SPEC.md` (clean-room rule and intended API), `ROADMAP.md`, `STATUS.md`,
 `research/README.md`.
 

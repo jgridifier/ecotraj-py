@@ -82,6 +82,24 @@ res = signflip_test_fast(clr(shares), nsim=999, rng=1)
 print(res["stat"], res["p_value"])
 ```
 
+## Judging a result
+
+`diagnostics` and `null_test` say whether an analysis can be trusted, not
+only what it found. Each returns a verdict (`pass` / `warn` / `fail`) with
+reasons; `null_test` also reports `significant` separately.
+
+```python
+from ecotrajpy import clr, diagnostics, null_test
+
+C = clr(np.random.default_rng(2).dirichlet(np.ones(6) * 30, size=62))
+print(diagnostics(C))               # input checks + power for this T and D
+res = null_test(C, nsim=199, rng=1)
+print(res.verdict.verdict, res.significant, res.p_value)
+```
+
+How to read the output, and when not to use it: [docs/HOW_TO_JUDGE.md](docs/HOW_TO_JUDGE.md).
+A runnable 12-line version is [examples/agent_quickstart.py](examples/agent_quickstart.py).
+
 ## Mapping to R ecotraj
 
 | Python | ecotraj |
@@ -94,6 +112,7 @@ print(res["stat"], res["p_value"])
 | `segment_distances`, `trajectory_distances` | `segmentDistances`, `trajectoryDistances` |
 | `is_metric` | `is.metric` |
 | `clr`, `signflip_test`, `increment_split` | (extensions; not in ecotraj) |
+| `diagnostics`, `null_test` | (judging layer; not in ecotraj) |
 | `ecotrajpy.fast` | Numba kernels for directionality and the sign-flip null (Extension 1) |
 | `ecotrajpy.ext2` | Extension 2 market/residual split and tests |
 
@@ -125,7 +144,8 @@ and are frozen scientific material.
 ## For coding agents
 
 Start at [AGENTS.md](AGENTS.md) (setup, invariants, exact commands) and
-[llms.txt](llms.txt).
+[llms.txt](llms.txt). To run an analysis and judge it, see
+[docs/HOW_TO_JUDGE.md](docs/HOW_TO_JUDGE.md) and [SKILL.md](SKILL.md).
 
 ## Data policy
 

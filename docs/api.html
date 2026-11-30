@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API reference · ecotrajpy</title>
+<meta name="description" content="ecotrajpy API reference">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="text/plain" href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt" title="llms.txt">
+
+</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="wordmark" href="index.html"><img src="assets/logo.png" alt="" width="32" height="32"><span>ecotrajpy</span></a>
+<nav class="nav" aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="how-it-works.html">How it works</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="example.html">Worked example</a>
+<a href="judging.html">How to judge</a>
+<a href="benchmarks.html">Benchmarks</a>
+<a href="api.html">API</a>
+<a href="provenance.html">Provenance</a>
+<a href="cite.html">Cite &amp; changelog</a>
+<a href="https://github.com/jgridifier/ecotraj-py">GitHub</a>
+</nav>
+</div></header>
+<section class="hero">
+<p class="eyebrow">API reference</p>
+<h1>The public API</h1>
+<p class="lede">A small, typed API with sensible defaults. The canonical text is <a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a>.</p>
+</section>
+<main>
+<article class="prose">
+<h2 id="fn-main"><code>null_test</code></h2>
+<pre><code>null_test(C, nsim=999, rng=None, kind="coords", D=None, site=None, alpha=0.05, fast=False) -> NullTestResult</code></pre>
+<p><code>signflip_test</code> plus diagnostics. Fields: <code>stat</code>, <code>p_value</code>, <code>null</code>, <code>significant</code>, <code>verdict</code>, <code>diagnostics</code>, <code>nsim</code>, <code>alpha</code>. Coordinates or compositions only.</p>
+<div class="table-wrap"><table><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>C</code></td><td><code>array (T, p)</code></td><td>&ndash;</td><td>Coordinates, or compositions with <code>kind="composition"</code> (clr applied after the zeros check).</td></tr>
+<tr><td><code>nsim</code></td><td><code>int</code></td><td><code>999</code></td><td>Number of sign draws.</td></tr>
+<tr><td><code>rng</code></td><td><code>int | Generator | None</code></td><td><code>None</code></td><td>Seed for the draws.</td></tr>
+<tr><td><code>kind</code></td><td><code>str</code></td><td><code>"coords"</code></td><td><code>"coords"</code> or <code>"composition"</code>.</td></tr>
+<tr><td><code>D</code></td><td><code>int | None</code></td><td><code>None</code></td><td>Overrides the number of parts used for the power check.</td></tr>
+<tr><td><code>site</code></td><td><code>str | None</code></td><td><code>None</code></td><td>Site to use when given a <code>Trajectories</code> holding several.</td></tr>
+<tr><td><code>alpha</code></td><td><code>float</code></td><td><code>0.05</code></td><td><code>significant</code> is <code>p_value &lt;= alpha</code>.</td></tr>
+<tr><td><code>fast</code></td><td><code>bool</code></td><td><code>False</code></td><td>Use the Numba kernel.</td></tr></table></div>
+<p><b>Returns</b> a <code>NullTestResult</code>; <code>result["stat"]</code> also works.</p>
+<h2>Construction and single-trajectory metrics</h2>
+<div class="table-wrap"><table><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>define_trajectories(d, sites, surveys=None, times=None)</code></td><td>Build a <code>Trajectories</code> from a distance matrix; <code>.from_coords(X, sites, ...)</code> uses Euclidean distances.</td></tr>
+<tr><td><code>is_metric(d, tol=0.0)</code></td><td>True if all triplets satisfy the triangle inequality.</td></tr>
+<tr><td><code>trajectory_lengths(x, ...)</code></td><td>Segment lengths and path length per trajectory.</td></tr>
+<tr><td><code>trajectory_speeds(x)</code></td><td>Segment speeds and path speed.</td></tr>
+<tr><td><code>trajectory_angles(x, ...)</code></td><td>Angles (degrees) between consecutive segments, in [0, 180].</td></tr>
+<tr><td><code>trajectory_directionality(x, add=True, nperm=None, rng=None)</code></td><td>Directionality, optionally with a permutation test.</td></tr>
+<tr><td><code>trajectory_internal_variation(x, ...)</code></td><td>Internal variability of states within each trajectory.</td></tr>
+<tr><td><code>trajectory_metrics(x, add=True)</code></td><td>Several metrics at once.</td></tr></table></div>
+<h2>Comparing trajectories</h2>
+<div class="table-wrap"><table><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>trajectory_convergence(x, type="pairwise.asymmetric")</code></td><td>Mann-Kendall tests of convergence or divergence (<code>pairwise.symmetric</code>, <code>multiple</code> also).</td></tr>
+<tr><td><code>segment_distances(x, distance_type="directed-segment")</code></td><td>Distances between all pairs of directed segments (<code>Hausdorff</code>, <code>PPA</code> also).</td></tr>
+<tr><td><code>trajectory_distances(x, distance_type="DSPD", symmetrization="mean")</code></td><td>Distances between trajectories (DSPD, SPD, Hausdorff).</td></tr></table></div>
+<h2>Compositional helpers</h2>
+<div class="table-wrap"><table><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>clr(X)</code></td><td>Row-wise centred log-ratio; rows must be strictly positive.</td></tr>
+<tr><td><code>directionality_coords(C)</code></td><td>Directionality of one <code>(T, p)</code> path with Euclidean distances.</td></tr>
+<tr><td><code>signflip_path(C, signs)</code>, <code>signflip_test(C, nsim=999, rng=None, signs=None)</code></td><td>Rebuild a path from signs; sign-flip test returning <code>stat</code>, <code>p_value</code>, <code>null</code>.</td></tr>
+<tr><td><code>increment_split(C, X)</code></td><td>Regress trajectory increments on covariate increments into market and residual paths.</td></tr>
+<tr><td><code>diagnostics(C, kind="coords", D=None, site=None)</code></td><td>Checks on one trajectory; returns a <code>Verdict</code>.</td></tr>
+<tr><td><code>min_detectable_swap(T, D=None)</code></td><td>Minimum detectable swap from the P2 power study (T &ge; 62).</td></tr></table></div>
+<p>Optional: <code>ecotrajpy.fast</code> (Numba kernels, <code>pip install -e ".[fast]"</code>) and <code>ecotrajpy.ext2</code> (Extension 2 procedures). Full docstring-level reference: <a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a>.</p>
+<h2>Judging functions</h2>
+<p><code>diagnostics()</code> and <code>null_test()</code> return a verdict of <span class="chip pass">pass</span> <span class="chip warn">warn</span> <span class="chip fail">fail</span> with a reason. See <a href="judging.html">How to judge</a>.</p>
+</article>
+</main>
+<footer class="foot"><div class="in">
+<div><h4>ecotrajpy</h4><p>Ecological Trajectory Analysis in Python, with a judging layer</p><p>MIT licensed. Nothing here is published to a package index until the maintainer says so.</p></div>
+<div><h4>For humans</h4><a href="quickstart.html">Quickstart</a><a href="judging.html">How to judge the output</a><a href="benchmarks.html">Benchmarks</a><a href="provenance.html">Provenance</a></div>
+<div><h4>For agents</h4><a href="https://github.com/jgridifier/ecotraj-py/blob/main/AGENTS.md">AGENTS.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt">llms.txt</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/HOW_TO_JUDGE.md">docs/HOW_TO_JUDGE.md</a></div>
+<div><h4>Project</h4><a href="https://github.com/jgridifier/ecotraj-py">Repository</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CITATION.cff">CITATION.cff</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/NOTICE">NOTICE</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

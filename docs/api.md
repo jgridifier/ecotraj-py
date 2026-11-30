@@ -12,6 +12,7 @@ from ecotrajpy import (
     trajectory_directionality, trajectory_internal_variation, trajectory_metrics,
     trajectory_convergence, segment_distances, trajectory_distances,
     clr, signflip_path, signflip_test, directionality_coords, increment_split,
+    diagnostics, null_test, Verdict, Check, NullTestResult,
 )
 ```
 
@@ -175,6 +176,38 @@ Regress trajectory increments on covariate increments.
 `market = C[0] + cumsum(dX @ B)`; `residual = C[0] + cumsum(dC - dX @ B)`.
 `step_energy_market` is the share of squared step length explained
 (`sum ||dX B||² / sum ||dC||²`).
+
+## Judging layer (`ecotrajpy.judge`)
+
+How to read the output: [HOW_TO_JUDGE.md](HOW_TO_JUDGE.md).
+
+### `Verdict`, `Check`
+
+`Check(name, verdict, reason, value)`; `Verdict(verdict, reason, checks)` is the
+worst-of aggregation of its checks (`"pass"` < `"warn"` < `"fail"`). It has
+`.passed`, `.check(name)`, `.to_dict()` and prints as `WARN: reason`.
+`Verdict.from_checks(checks)` builds one.
+
+### `diagnostics(C, kind="coords", D=None, site=None) -> Verdict`
+
+Checks on one trajectory. `C` is a `(T, p)` coordinate array
+(`kind="coords"`), a `(T, p)` composition array (`kind="composition"`; clr is
+applied after the zeros check), a square distance matrix (`kind="distance"`),
+or a `Trajectories` (`site=` if it holds several). `D` overrides the number
+of parts used for the power check. Check names: `shape`, `finite`, `zeros`,
+`power`, `constant`, `zero_steps`, `revisits`, `collinear`, `metric`.
+
+### `null_test(C, nsim=999, rng=None, kind="coords", D=None, site=None, alpha=0.05, fast=False) -> NullTestResult`
+
+`signflip_test` plus diagnostics. Fields: `stat`, `p_value`, `null`,
+`significant` (`p_value <= alpha`), `verdict` (trust in the test: worst-of
+diagnostics, `resolution`, `null_finite`, `p_value`), `diagnostics`, `nsim`,
+`alpha`; `result["stat"]` also works. `fast=True` uses the Numba kernel.
+Coordinates or compositions only.
+
+### `min_detectable_swap(T, D=None) -> (a, note)`
+
+Minimum detectable swap from the P2 power study (T >= 62).
 
 ## `ecotrajpy.fast` (optional Numba)
 

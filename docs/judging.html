@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to judge the output · ecotrajpy</title>
+<meta name="description" content="How to judge ecotrajpy output: diagnostics, nulls, failure modes, minimum data">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="text/plain" href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt" title="llms.txt">
+
+</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="wordmark" href="index.html"><img src="assets/logo.png" alt="" width="32" height="32"><span>ecotrajpy</span></a>
+<nav class="nav" aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="how-it-works.html">How it works</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="example.html">Worked example</a>
+<a href="judging.html">How to judge</a>
+<a href="benchmarks.html">Benchmarks</a>
+<a href="api.html">API</a>
+<a href="provenance.html">Provenance</a>
+<a href="cite.html">Cite &amp; changelog</a>
+<a href="https://github.com/jgridifier/ecotraj-py">GitHub</a>
+</nav>
+</div></header>
+<section class="hero">
+<p class="eyebrow">How to judge the output</p>
+<h1>Trust it only when the checks say so</h1>
+<p class="lede">Every result comes with <code>.diagnostics()</code> and <code>.null_test()</code>, each returning pass, warn or fail with a reason. This page says what each one means.</p>
+</section>
+<main>
+<article class="prose">
+<nav class="toc" aria-label="On this page"><a href="#diagnostics">Diagnostics</a><a href="#null">The null test</a><a href="#failure">Failure modes</a><a href="#minimum">Minimum data size</a><a href="#notuse">When not to use it</a></nav>
+<h2 id="diagnostics">Diagnostics</h2>
+<div class="table-wrap"><table>
+<tr><th>Check</th><th>What it looks at</th><th>Pass</th><th>Warn</th><th>Fail</th></tr>
+<tr><td><code>power</code></td><td>T and D against the power study</td><td><span class="chip pass">pass</span> T &ge; 62 and D in 6&ndash;14</td><td><span class="chip warn">warn</span> 40 &le; T &lt; 62, or D outside 6&ndash;14</td><td><span class="chip fail">fail</span> T &lt; 40</td></tr>
+<tr><td><code>finite</code></td><td>NaN / inf</td><td><span class="chip pass">pass</span> none</td><td>&ndash;</td><td><span class="chip fail">fail</span> any NaN or inf</td></tr>
+<tr><td><code>zeros</code></td><td>parts of a composition</td><td><span class="chip pass">pass</span> all parts &gt; 0</td><td><span class="chip warn">warn</span> a part below 1e-4 of its row</td><td><span class="chip fail">fail</span> any part &le; 0 (log undefined)</td></tr>
+<tr><td><code>constant</code></td><td>does the path move</td><td><span class="chip pass">pass</span> moves</td><td><span class="chip warn">warn</span> path length at rounding level</td><td><span class="chip fail">fail</span> all points identical</td></tr>
+<tr><td><code>zero_steps</code></td><td>steps of zero length</td><td><span class="chip pass">pass</span> none</td><td><span class="chip warn">warn</span> up to 10% of steps</td><td><span class="chip fail">fail</span> more than 10%</td></tr>
+<tr><td><code>revisits</code></td><td>non-consecutive coincident points</td><td><span class="chip pass">pass</span> none</td><td><span class="chip warn">warn</span> points coincide (angles there are NaN and dropped)</td><td>&ndash;</td></tr>
+<tr><td><code>collinear</code></td><td>angles near 0 or 180 degrees</td><td><span class="chip pass">pass</span> none</td><td><span class="chip warn">warn</span> some consecutive triplets</td><td><span class="chip fail">fail</span> more than half</td></tr>
+<tr><td><code>metric</code></td><td>triangle inequality</td><td><span class="chip pass">pass</span> Euclidean coordinates, or metric distances</td><td><span class="chip warn">warn</span> non-metric distances (squared-Euclidean, Bray-Curtis)</td><td>&ndash;</td></tr>
+</table></div>
+<h2 id="null">The null test</h2>
+<p><code>null_test(C, nsim=999, rng=1)</code> runs the sign-flip test of directionality and returns <code>stat</code>, <code>p_value</code>, <code>null</code>, <code>significant</code> (<code>p_value &lt;= 0.05</code>) and <code>verdict</code>. The verdict judges whether the test can be trusted: the worst of the diagnostics plus <code>resolution</code> (warn below 99 sign draws, fail below 19, where p cannot reach 0.05), <code>null_finite</code> (warn up to 1% NaN null statistics, fail above) and <code>p_value</code> (warn when 0.05 &lt; p &lt;= 0.10). Trust and significance are kept apart: a clean, adequately powered test that finds nothing is <span class="chip pass">pass</span> with <code>significant=False</code>.</p>
+<div class="callout"><p><b>Reading the p-value.</b> <code>pass</code>: report it. <code>warn</code>: report it with the reason quoted, and do not call a non-significant result &ldquo;no effect&rdquo;. <code>fail</code>: do not use the p-value; fix the input or collect more data. Plot the null with the observed statistic before quoting a p-value.</p></div>
+<h2 id="failure">Failure modes</h2>
+<ul><li><b>Zeros in compositions.</b> clr is undefined. Replace zeros before the transform; the choice of replacement changes near-zero parts a lot.</li><li><b>Duplicate or stationary points.</b> Zero steps add nothing to the null and shrink the effective T. Remove repeated rows.</li><li><b>Collinear stretches or 1-D data.</b> Angles are 0 or 180 and decided by rounding. ecotrajpy matches R here, but directionality carries little information.</li><li><b>Non-metric distances.</b> The local triangle correction can make triplets exactly collinear, and ecotraj&rsquo;s output there depends on floating-point operation order. The 20 documented deviations are of this kind; use Euclidean (or clr) coordinates where you can.</li><li><b>Too few sign draws.</b> <code>nsim &lt; 99</code> gives a coarse p.</li><li><b>Autocorrelated or irregularly spaced surveys.</b> Not checked. The sign-flip null assumes steps are exchangeable in sign.</li></ul>
+<h2 id="minimum">Minimum data size</h2>
+<p>From the pre-registered power study (<a href="https://github.com/jgridifier/ecotraj-py/blob/main/research/results/P2_RESULTS.md">results</a>):</p>
+<div class="cards"><div class="card"><div class="k">Minimum</div><div class="v">T = 62</div><p>Minimum detectable swap at T = 62: 0.075 at D = 14, 0.10 at D = 6 (power &ge; 0.80). T &lt; 40 is a fail; 40 &le; T &lt; 62 is a warn.</p></div></div>
+<figure><div class="chart lines" data-title="P1 power (&alpha; = 0.05): solid T = 62, dashed T = 40" data-x='[0.025,0.05,0.075,0.1]' data-ref="0.8" data-xlabel="Swap size a (clr per step)" data-ylabel="Power" data-series='[{"name": "D = 14, T = 62", "y": [0.147, 0.495, 0.9, 0.997]}, {"name": "D = 6, T = 62", "y": [0.088, 0.281, 0.614, 0.879]}, {"name": "D = 14, T = 40", "y": [0.095, 0.303, 0.671, 0.924], "dash": 1, "color": "#7baaf7"}, {"name": "D = 6, T = 40", "y": [0.085, 0.187, 0.423, 0.619], "dash": 1, "color": "#9aa0a6"}]'></div><figcaption><b>Figure 1.</b> Power of the P1 sign-flip path test against the planted swap <i>a</i>, by D and T (R = 1,000 replications per cell, B = 199 sign draws; numbers from <code>research/results/p2_summary.json</code>). Solid: T = 62; dashed: T = 40. The study measured the Extension 2 path test, the nearest evidence for the plain directionality statistic.</figcaption></figure>
+<p>At D = 6 the test does not over-reject under the null: <b>0.051 at T = 40</b> and <b>0.042 at T = 62</b> (band 0.030&ndash;0.070). At T = 40 only D = 14 reaches 0.80 (a = 0.10, power 0.924); at D = 6 power at a = 0.10 is 0.619. Between D = 6 and 14 the diagnostics interpolate linearly and say so; outside it they use the nearest D and warn; for T &gt; 62 they quote the T = 62 value (not measured).</p>
+<figure><img src="assets/judge-power.png" alt="Power of the sign-flip path test against planted swap, by D and T" width="520" height="300"><figcaption><b>Figure 2.</b> The same power study as a static plot, written by <code>examples/make_figures.py</code>.</figcaption></figure>
+<figure><img src="assets/judge-null.png" alt="Histogram of sign-flip null directionality with the observed value marked" width="520" height="300"><figcaption><b>Figure 3.</b> A sign-flip null with the observed directionality; synthetic data, real <code>null_test</code> output.</figcaption></figure>
+<h2 id="notuse">When not to use it</h2>
+<ul><li>Fewer than 40 surveys per trajectory (verdict <span class="chip fail">fail</span>).</li><li>Several trajectories at once: <code>null_test</code> takes one path; run it per trajectory and correct for multiple tests yourself.</li><li>Strong seasonality or cycles in the steps (sign symmetry is then wrong).</li><li>When you need a forecast or a learned model: this is classical trajectory analysis only.</li><li>As proof of absence: a pass with <code>significant=False</code> below the minimum detectable swap says nothing about small effects.</li></ul>
+<p>Agents read the same content in <a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/HOW_TO_JUDGE.md">docs/HOW_TO_JUDGE.md</a>.</p>
+</article>
+</main>
+<footer class="foot"><div class="in">
+<div><h4>ecotrajpy</h4><p>Ecological Trajectory Analysis in Python, with a judging layer</p><p>MIT licensed. Nothing here is published to a package index until the maintainer says so.</p></div>
+<div><h4>For humans</h4><a href="quickstart.html">Quickstart</a><a href="judging.html">How to judge the output</a><a href="benchmarks.html">Benchmarks</a><a href="provenance.html">Provenance</a></div>
+<div><h4>For agents</h4><a href="https://github.com/jgridifier/ecotraj-py/blob/main/AGENTS.md">AGENTS.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt">llms.txt</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/HOW_TO_JUDGE.md">docs/HOW_TO_JUDGE.md</a></div>
+<div><h4>Project</h4><a href="https://github.com/jgridifier/ecotraj-py">Repository</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CITATION.cff">CITATION.cff</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/NOTICE">NOTICE</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

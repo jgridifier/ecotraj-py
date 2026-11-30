@@ -9,6 +9,9 @@ This file points coding agents at the canonical docs. Start with AGENTS.md.
 ## Start here
 
 - [AGENTS.md](AGENTS.md): purpose, repo map, setup, invariants, commands
+- [docs/HOW_TO_JUDGE.md](docs/HOW_TO_JUDGE.md): reading `diagnostics` / `null_test` verdicts, failure modes, minimum data size
+- [SKILL.md](SKILL.md): when to use ecotrajpy, the call, how to judge, when not to
+- [examples/agent_quickstart.py](examples/agent_quickstart.py): 12-line runnable example
 - [README.md](README.md): what it is, install from source, quickstart, R mapping, parity, citations
 
 ## Package

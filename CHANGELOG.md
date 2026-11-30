@@ -8,6 +8,7 @@ and the project version is the `version` field in `pyproject.toml`.
 
 ### Added
 
+- Judging layer (`ecotrajpy.judge`): `diagnostics` (power vs the P2 study, zeros, NaN/inf, constant/duplicate/collinear paths, non-metric input) and `null_test` (sign-flip test with a pass/warn/fail trust verdict and a separate `significant` flag); `docs/HOW_TO_JUDGE.md`; `SKILL.md`; `examples/agent_quickstart.py`; `examples/make_figures.py`; tests that run the example and every README Python block.
 - Logo (`docs/assets/logo.png`, made with Grok Imagine; favicons resized from it) on the README and the Pages site.
 - `NOTICE` and a "Provenance and independence" section (README, Pages): built by AI agents from the papers, benchmarked against ecotraj run as a separate program, independent implementation.
 - Agent-oriented docs: `AGENTS.md`, `llms.txt`, `docs/api.md`, `CONTRIBUTING.md`, `CITATION.cff`.

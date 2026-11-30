@@ -20,6 +20,7 @@ from .comparison import segment_distances, trajectory_convergence, trajectory_di
 from .compositional import clr
 from .nulls import directionality_coords, signflip_path, signflip_test
 from .split import increment_split
+from .judge import Check, NullTestResult, Verdict, diagnostics, null_test
 
 __all__ = [
     "Trajectories",
@@ -39,5 +40,10 @@ __all__ = [
     "signflip_path",
     "signflip_test",
     "increment_split",
+    "Check",
+    "Verdict",
+    "NullTestResult",
+    "diagnostics",
+    "null_test",
     "__version__",
 ]

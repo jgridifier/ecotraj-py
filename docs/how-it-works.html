@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works · ecotrajpy</title>
+<meta name="description" content="How ecotrajpy works: intuition and math">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="text/plain" href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt" title="llms.txt">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="wordmark" href="index.html"><img src="assets/logo.png" alt="" width="32" height="32"><span>ecotrajpy</span></a>
+<nav class="nav" aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="how-it-works.html">How it works</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="example.html">Worked example</a>
+<a href="judging.html">How to judge</a>
+<a href="benchmarks.html">Benchmarks</a>
+<a href="api.html">API</a>
+<a href="provenance.html">Provenance</a>
+<a href="cite.html">Cite &amp; changelog</a>
+<a href="https://github.com/jgridifier/ecotraj-py">GitHub</a>
+</nav>
+</div></header>
+<section class="hero">
+<p class="eyebrow">How it works</p>
+<h1>A series of states becomes a path</h1>
+<p class="lede">ETA joins the states observed at successive dates into directed segments and measures the path: its length, its turns and how persistently it keeps heading one way.</p>
+</section>
+<main>
+<article class="prose">
+<nav class="toc" aria-label="On this page"><a href="#intuition">The intuition</a><a href="#math">The math</a><a href="#null">The null and the test</a><a href="#assumptions">Assumptions</a></nav>
+<h2 id="intuition">The intuition</h2>
+<p>Observe the same system at T dates and each observation is a vector of many numbers. ETA treats the T states as points, joins consecutive points with directed segments, and studies the shape of the path. Everything it computes needs only the matrix of pairwise distances between states, so it works with any dissimilarity; for share data this package uses the centred log-ratio (clr) so that Euclidean distance between clr coordinates is the Aitchison distance. The <a href="index.html">teaching page</a> walks through each step.</p>
+<figure>
+<img src="assets/judge-null.png" alt="Histogram of sign-flip null directionality with the observed value marked" width="520" height="300">
+<figcaption><b>Figure 1.</b> The observed directionality of a synthetic 62-survey, 6-part path (vertical line) against its sign-flip null. Real output of <code>examples/make_figures.py</code>.</figcaption>
+</figure>
+<h2 id="math">The math</h2>
+<p>Write inline math as \( x_t \) and display math between double dollars:</p>
+$$ D = \frac{\sum (s_{ij}+s_{jk})\,(1-\theta_{ijk}/180)}{\sum (s_{ij}+s_{jk})} $$
+<p>Here \(s_{ij}\) is the distance between states \(i\) and \(j\) and \(\theta_{ijk}\) is the angle in degrees at \(j\) between the segments \(i\to j\) and \(j\to k\) (0 means a straight line, 180 a reversal). The sum runs over ordered triplets \(i&lt;j&lt;k\). \(D\) is near 1 for a path that keeps its heading and near 0 for one that wanders. The package ports this, together with lengths, speeds, angles, convergence and segment and trajectory distances, and matches ecotraj 1.2.2 as the oracle.</p>
+<h2 id="null">The null and the test</h2>
+<p>The sign-flip null flips the sign of each step independently and rebuilds the path from \(C_0 + \sum \pm\,\Delta C_t\). That keeps step lengths and destroys persistence of direction, so it asks whether the path is more directional than a random-direction path with the same steps. The p-value is \(p = (1 + \#\{\text{null} \ge \text{observed}\})/(1 + n_{\text{sim}})\), one-sided, for persistence only (not drift size, level shifts or cycles). <code>null_test</code> adds a separate trust verdict; see <a href="judging.html">how to judge</a>.</p>
+<h2 id="assumptions">Assumptions</h2>
+<ul><li>Steps are exchangeable in sign: no strong seasonality or cycles, and no autocorrelation or irregular spacing (these are not checked).</li><li>Compositions are strictly positive, because clr is undefined at zero; the distances should be metric (Euclidean or clr coordinates), since non-metric inputs are where the 20 documented R quirks arise.</li></ul>
+</article>
+</main>
+<footer class="foot"><div class="in">
+<div><h4>ecotrajpy</h4><p>Ecological Trajectory Analysis in Python, with a judging layer</p><p>MIT licensed. Nothing here is published to a package index until the maintainer says so.</p></div>
+<div><h4>For humans</h4><a href="quickstart.html">Quickstart</a><a href="judging.html">How to judge the output</a><a href="benchmarks.html">Benchmarks</a><a href="provenance.html">Provenance</a></div>
+<div><h4>For agents</h4><a href="https://github.com/jgridifier/ecotraj-py/blob/main/AGENTS.md">AGENTS.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt">llms.txt</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/HOW_TO_JUDGE.md">docs/HOW_TO_JUDGE.md</a></div>
+<div><h4>Project</h4><a href="https://github.com/jgridifier/ecotraj-py">Repository</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CITATION.cff">CITATION.cff</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/NOTICE">NOTICE</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
