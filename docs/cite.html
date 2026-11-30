@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cite and changelog · ecotrajpy</title>
+<meta name="description" content="How to cite ecotrajpy and what changed">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="text/plain" href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt" title="llms.txt">
+
+</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="wordmark" href="index.html"><img src="assets/logo.png" alt="" width="32" height="32"><span>ecotrajpy</span></a>
+<nav class="nav" aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="how-it-works.html">How it works</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="example.html">Worked example</a>
+<a href="judging.html">How to judge</a>
+<a href="benchmarks.html">Benchmarks</a>
+<a href="api.html">API</a>
+<a href="provenance.html">Provenance</a>
+<a href="cite.html">Cite &amp; changelog</a>
+<a href="https://github.com/jgridifier/ecotraj-py">GitHub</a>
+</nav>
+</div></header>
+<section class="hero">
+<p class="eyebrow">Cite &amp; changelog</p>
+<h1>Cite the method, and the code</h1>
+<p class="lede">Please cite the original papers first. The software citation is in <a href="https://github.com/jgridifier/ecotraj-py/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+</section>
+<main>
+<article class="prose">
+<h2>Cite the method</h2>
+<ul><li>De C&aacute;ceres M, Coll L, Legendre P, Allen RB, Wiser SK, Fortin M-J, Condit R &amp; Hubbell S (2019). Trajectory analysis in community ecology. <i>Ecological Monographs</i> 89(2):e01350. <a href="https://doi.org/10.1002/ecm.1350">doi:10.1002/ecm.1350</a></li><li>Sturbois A, De C&aacute;ceres M, S&aacute;nchez-Pinillos M, Schaal G, Gauthier O, Le Mao P, Ponsero A &amp; Desroy N (2021). Extending community trajectory analysis: New metrics and representation. <i>Ecological Modelling</i> 440:109400. <a href="https://doi.org/10.1016/j.ecolmodel.2020.109400">doi:10.1016/j.ecolmodel.2020.109400</a></li><li>Djeghri N, Sturbois A, H&eacute;laou&euml;t P, Geissmann Q, Rimmelin-Maury P, Boy&eacute; A, Gauthier O &amp; De C&aacute;ceres M (2026). Going round in cycles but going somewhere: Deciphering cyclical dynamics using Ecological Trajectory Analysis. <i>Ecological Monographs</i> 96(2):e70058. <a href="https://doi.org/10.1002/ecm.70058">doi:10.1002/ecm.70058</a></li><li>De C&aacute;ceres M, Djeghri N, Sturbois A. ecotraj: Ecological Trajectory Analysis. R package 1.2.2 (CRAN).</li></ul>
+<h2>Cite the software</h2>
+<pre><code>@software{ecotrajpy,
+  title   = {ecotrajpy},
+  author  = {jgridifier},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://github.com/jgridifier/ecotraj-py},
+  note    = {Clean-room Python port of Ecological Trajectory Analysis, validated against ecotraj 1.2.2. MIT licensed.}
+}</code></pre>
+<h2>Changelog</h2>
+<p>Full history: <a href="https://github.com/jgridifier/ecotraj-py/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+<h3>Unreleased <span class="chip pass">latest</span></h3>
+<ul><li>Judging layer (<code>ecotrajpy.judge</code>): <code>diagnostics</code> (power vs the P2 study, zeros, NaN/inf, constant/duplicate/collinear paths, non-metric input) and <code>null_test</code> (sign-flip test with a pass/warn/fail trust verdict and a separate <code>significant</code> flag); <code>docs/HOW_TO_JUDGE.md</code>; <code>SKILL.md</code>; <code>examples/agent_quickstart.py</code>; <code>examples/make_figures.py</code>.</li><li>Logo and favicons on the README and the Pages site.</li><li><code>NOTICE</code> and a &ldquo;Provenance and independence&rdquo; section.</li><li>Agent-oriented docs: <code>AGENTS.md</code>, <code>llms.txt</code>, <code>docs/api.md</code>, <code>CONTRIBUTING.md</code>, <code>CITATION.cff</code>.</li><li><code>research/</code> folder for pre-registrations, simulation runners and published results.</li></ul>
+<h3>0.1.0 &middot; 2026-11-14</h3>
+<p>First public repository version (install from source; not released to a package index).</p>
+<ul><li>Clean-room port of ecotraj 1.2.2 metrics, <code>clr</code>, increment <code>signflip_test</code> and <code>increment_split</code>.</li><li>Optional Numba kernels in <code>ecotrajpy.fast</code> (Extension 1); Extension 2 procedures in <code>ecotrajpy.ext2</code> and their pre-registered simulations.</li><li>Randomized R-oracle parity suite (1,260 / 1,280 exact at rtol 1e-8; 20 documented deviations).</li></ul>
+</article>
+</main>
+<footer class="foot"><div class="in">
+<div><h4>ecotrajpy</h4><p>Ecological Trajectory Analysis in Python, with a judging layer</p><p>MIT licensed. Nothing here is published to a package index until the maintainer says so.</p></div>
+<div><h4>For humans</h4><a href="quickstart.html">Quickstart</a><a href="judging.html">How to judge the output</a><a href="benchmarks.html">Benchmarks</a><a href="provenance.html">Provenance</a></div>
+<div><h4>For agents</h4><a href="https://github.com/jgridifier/ecotraj-py/blob/main/AGENTS.md">AGENTS.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt">llms.txt</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/HOW_TO_JUDGE.md">docs/HOW_TO_JUDGE.md</a></div>
+<div><h4>Project</h4><a href="https://github.com/jgridifier/ecotraj-py">Repository</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CITATION.cff">CITATION.cff</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/NOTICE">NOTICE</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

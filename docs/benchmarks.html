@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmarks · ecotrajpy</title>
+<meta name="description" content="ecotrajpy parity and speed benchmarks">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="text/plain" href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt" title="llms.txt">
+
+</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="wordmark" href="index.html"><img src="assets/logo.png" alt="" width="32" height="32"><span>ecotrajpy</span></a>
+<nav class="nav" aria-label="Site">
+<a href="index.html">Overview</a>
+<a href="how-it-works.html">How it works</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="example.html">Worked example</a>
+<a href="judging.html">How to judge</a>
+<a href="benchmarks.html">Benchmarks</a>
+<a href="api.html">API</a>
+<a href="provenance.html">Provenance</a>
+<a href="cite.html">Cite &amp; changelog</a>
+<a href="https://github.com/jgridifier/ecotraj-py">GitHub</a>
+</nav>
+</div></header>
+<section class="hero">
+<p class="eyebrow">Benchmarks</p>
+<h1>Same answers, much faster</h1>
+<p class="lede">Parity against the original implementation run as a separate program, and timings from <code>bench/results.json</code>.</p>
+</section>
+<main>
+<article class="prose">
+<h2>Parity with the original</h2>
+<div class="cards"><div class="card"><div class="k">Checks matched</div><div class="v">1,260 / 1,280</div><p>The 20 others are documented R floating-point quirks on non-metric inputs</p></div></div>
+<div class="table-wrap"><table><tr><th>Function (ecotraj name)</th><th class="n">Oracle checks</th><th class="n">Exact match</th><th class="n">Known deviation</th></tr>
+<tr><td><code>segment_distances</code></td><td class="n">120</td><td class="n ok">113</td><td class="n warn">7</td></tr>
+<tr><td><code>trajectory_angles</code></td><td class="n">240</td><td class="n ok">237</td><td class="n warn">3</td></tr>
+<tr><td><code>trajectory_convergence</code></td><td class="n">120</td><td class="n ok">118</td><td class="n warn">2</td></tr>
+<tr><td><code>trajectory_directionality</code></td><td class="n">80</td><td class="n ok">80</td><td class="n">0</td></tr>
+<tr><td><code>trajectory_distances</code></td><td class="n">480</td><td class="n ok">472</td><td class="n warn">8</td></tr>
+<tr><td><code>trajectory_internal_variation</code></td><td class="n">40</td><td class="n ok">40</td><td class="n">0</td></tr>
+<tr><td><code>trajectory_lengths</code></td><td class="n">120</td><td class="n ok">120</td><td class="n">0</td></tr>
+<tr><td><code>trajectory_metrics</code></td><td class="n">40</td><td class="n ok">40</td><td class="n">0</td></tr>
+<tr><td><code>trajectory_speeds</code></td><td class="n">40</td><td class="n ok">40</td><td class="n">0</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>1,280</b></td><td class="n ok"><b>1,260</b></td><td class="n warn"><b>20</b></td></tr></table></div>
+<p>Randomized oracle suite: 40 synthetic cases at tolerance rtol 1e-8, atol 1e-10, from ecotraj 1.2.2 outputs. &ldquo;Exact match&rdquo; includes the 38 cases where ecotraj itself errors and ecotrajpy raises. The 20 deviations are R floating-point quirks on non-metric inputs (15) and one squared-Euclidean case (5); each is listed in <code>tests/known_deviations.json</code> and runs as a non-strict xfail. The sign-flip p-values are exact when R&rsquo;s sign draws are replayed.</p>
+<p>Deviations, each explained: <a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/PARITY.md">PARITY.md</a>.</p>
+<h2>Speed</h2>
+<figure>
+<!-- Fill data-groups from bench/results.json: [label, seconds, colour index 1-4]. -->
+<div class="chart bars" data-unit="s" data-scale="log" data-title="Median wall time" data-groups='[{"label": "62 × 14", "bars": [["R ecotraj loop*", 98.8, 1], ["Python reference", 8.89, 2], ["Numba, 1 thread", 0.593, 3], ["Numba, 8 threads", 0.106, 4]]}, {"label": "120 × 50", "bars": [["R ecotraj loop*", 614, 1], ["Python reference", 74.1, 2], ["Numba, 1 thread", 3.21, 3], ["Numba, 8 threads", 0.424, 4]]}]'></div>
+<figcaption><b>Figure 1.</b> Wall time for a complete 999-draw sign-flip test (five-run medians, log scale), from <code>bench/results.json</code> and <code>bench/README.md</code>. *R times are projected from the median of five warm batches (20 draws for 62 &times; 14, 10 for 120 &times; 50), assuming linear scaling; the full R test was not run. Python and Numba times are measured. Cold first-call JIT: 1.155 s. </figcaption>
+</figure>
+<p>Backend: the fast path is Numba (<code>ecotrajpy.fast</code>), equal to the reference to &le; 1e-12 and exact on the R fixtures. The package ships no Rust core; the roadmap allowed one only if needed, and the Numba kernels met the speed target (R &divide; Numba, 1 thread: 166.5&times;* at 62 &times; 14 and 191.2&times;* at 120 &times; 50).</p>
+</article>
+</main>
+<footer class="foot"><div class="in">
+<div><h4>ecotrajpy</h4><p>Ecological Trajectory Analysis in Python, with a judging layer</p><p>MIT licensed. Nothing here is published to a package index until the maintainer says so.</p></div>
+<div><h4>For humans</h4><a href="quickstart.html">Quickstart</a><a href="judging.html">How to judge the output</a><a href="benchmarks.html">Benchmarks</a><a href="provenance.html">Provenance</a></div>
+<div><h4>For agents</h4><a href="https://github.com/jgridifier/ecotraj-py/blob/main/AGENTS.md">AGENTS.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/llms.txt">llms.txt</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/api.md">docs/api.md</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/docs/HOW_TO_JUDGE.md">docs/HOW_TO_JUDGE.md</a></div>
+<div><h4>Project</h4><a href="https://github.com/jgridifier/ecotraj-py">Repository</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/CITATION.cff">CITATION.cff</a><a href="https://github.com/jgridifier/ecotraj-py/blob/main/NOTICE">NOTICE</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
