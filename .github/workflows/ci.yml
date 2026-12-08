@@ -16,3 +16,26 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test,fast]"
       - run: pytest -q -m "not slow"
+  package:
+    name: package (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install build twine
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: twine check
+        run: twine check dist/*
+      - name: Test the built wheel in a clean venv
+        run: |
+          python -m venv .venv-wheel
+          .venv-wheel/bin/pip install "$(ls dist/*.whl)[fast]" pytest
+          .venv-wheel/bin/python -c "import ecotrajpy, pathlib; p = pathlib.Path(ecotrajpy.__file__).resolve(); print(p); assert 'site-packages' in p.parts, p"
+          .venv-wheel/bin/pytest -q -m "not slow"
